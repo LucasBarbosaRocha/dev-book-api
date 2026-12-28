@@ -50,6 +50,8 @@ func CriarUsuario(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// O hash da senha não deve sair na resposta
+	usuario.Senha = ""
 	respostas.JSON(w, http.StatusCreated, usuario)
 }
 

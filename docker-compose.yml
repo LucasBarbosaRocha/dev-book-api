@@ -1,0 +1,14 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    # 5433 evita conflito com um PostgreSQL já instalado
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_USER: devbook
+      POSTGRES_PASSWORD: devbook
+      POSTGRES_DB: devbook
+    volumes:
+      # Executados em ordem alfabética, só na criação do banco
+      - ./sql/sql.sql:/docker-entrypoint-initdb.d/1-tabelas.sql:ro
+      - ./sql/dados.sql:/docker-entrypoint-initdb.d/2-dados.sql:ro

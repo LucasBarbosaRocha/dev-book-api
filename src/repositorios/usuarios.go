@@ -45,7 +45,7 @@ func (repositorio Usuarios) Buscar(nomeOuNick string) ([]modelos.Usuario, error)
 	nomeOuNick = fmt.Sprintf("%%%s%%", nomeOuNick) // %nomeOuNick%
 
 	linhas, erro := repositorio.db.Query(
-		"SELECT id, nome, nick, email, criadoEm FROM usuarios WHERE nome LIKE $1 or nick LIKE $2",
+		"SELECT id, nome, nick, email, criadoEm FROM usuarios WHERE nome ILIKE $1 or nick ILIKE $2",
 		nomeOuNick, nomeOuNick,
 	)
 
