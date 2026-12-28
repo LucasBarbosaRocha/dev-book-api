@@ -17,32 +17,23 @@ func NovoRepositorioDePublicacoes(db *sql.DB) *Publicacoes {
 
 // Criar insere uma publicação no banco de dados
 func (repositorio Publicacoes) Criar(publicacao modelos.Publicacao) (uint64, error) {
-	statement, erro := repositorio.db.Prepare(
-		"insert into publicacoes (titulo, conteudo, autor_id) values ($1, $2, $3)",
-	)
-	if erro != nil {
-		return 0, erro
-	}
-	defer statement.Close()
-
-	resultado, erro := statement.Exec(publicacao.Titulo, publicacao.Conteudo, publicacao.AutorID)
+	var publicacaoID uint64
+	erro := repositorio.db.QueryRow(
+		"insert into publicacoes (titulo, conteudo, autor_id) values ($1, $2, $3) returning id",
+		publicacao.Titulo, publicacao.Conteudo, publicacao.AutorID,
+	).Scan(&publicacaoID)
 	if erro != nil {
 		return 0, erro
 	}
 
-	ultimoIDInserido, erro := resultado.RowsAffected()
-	if erro != nil {
-		return 0, erro
-	}
-
-	return uint64(ultimoIDInserido), nil
+	return publicacaoID, nil
 }
 
 // Buscar todas as publicacoes
 func (repositorio Publicacoes) BuscarTodasPublicacoes() ([]modelos.Publicacao, error) {
 	linhas, erro := repositorio.db.Query(`
 	select p.id, p.titulo, p.conteudo, p.autor_id, p.curtidas, p.criadaem, u.nick  from publicacoes p 
-inner join usuarios u on u.id = p.id`,
+inner join usuarios u on u.id = p.autor_id`,
 	)
 	if erro != nil {
 		return nil, erro
@@ -109,7 +100,7 @@ func (repositorio Publicacoes) Buscar(usuarioID uint64) ([]modelos.Publicacao, e
 	linhas, erro := repositorio.db.Query(`
 	select distinct p.*, u.nick from publicacoes p 
 	inner join usuarios u on u.id = p.autor_id 
-	inner join seguidores s on p.autor_id = s.usuario_id 
+	left join seguidores s on p.autor_id = s.usuario_id 
 	where u.id = $1 or s.seguidor_id = $2
 	order by 1 desc`,
 		usuarioID, usuarioID,
